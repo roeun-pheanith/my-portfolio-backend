@@ -1,5 +1,6 @@
 package com.nith.flex.portfolio.service.impl;
 
+import java.util.LinkedHashSet;
 import java.util.Objects;
 import java.util.Set;
 import java.util.stream.Collectors;
@@ -46,7 +47,7 @@ public class ExperienceServiceImplV1 implements ExperienceServiceV1 {
 	@Override
 	public Set<ExperienceResponseDto> getAll() {
 		return experienceRepository.findAllByOrderByStartDateDesc().stream()
-				.map(exp -> experienceMapper.toExperienceResponseDto(exp)).collect(Collectors.toSet());
+				.map(exp -> experienceMapper.toExperienceResponseDto(exp)).collect(Collectors.toCollection(LinkedHashSet::new));
 	}
 
 	@Override

@@ -39,15 +39,20 @@ public class ProjectServiceImplV1 implements ProjectServiceV1 {
 	@Override
 	public ProjectResponseDto create(ProjectRequestDto requestDto, Set<MultipartFile> imageFiles) {
 		Project project = projectMapper.toProject(requestDto);
+		if (requestDto.getSkillIds() != null) {
+			project.setSkills(requestDto.getSkillIds().stream().map(id -> skillMapper.mapIdToSkill(id))
+					.collect(Collectors.toSet()));
+		}
 
 		if (imageFiles != null && !imageFiles.isEmpty()) {
 			imageFiles.forEach(file -> {
 				String storedName = fileStorageService.saveFile(file, "projects");
 				ProjectImage projectImage = new ProjectImage();
-				
+
 				projectImage.setStoredFileName(storedName);
 				projectImage.setFileName(file.getOriginalFilename());
 				projectImage.setFileType(file.getContentType());
+
 				project.getImages().add(projectImage);
 			});
 		}
@@ -87,7 +92,7 @@ public class ProjectServiceImplV1 implements ProjectServiceV1 {
 				pi.setStoredFileName(storedName);
 				pi.setFileName(file.getOriginalFilename());
 				pi.setFileType(file.getContentType());
-				
+
 				project.getImages().add(pi);
 			});
 		}
@@ -108,6 +113,13 @@ public class ProjectServiceImplV1 implements ProjectServiceV1 {
 
 		});
 		projectRepository.delete(project);
+	}
+
+	@Override
+	public Set<ProjectResponseDto> getAll() {
+
+		return projectRepository.findAll().stream().map(project -> projectMapper.toProjectResponseDto(project))
+				.collect(Collectors.toSet());
 	}
 
 }
