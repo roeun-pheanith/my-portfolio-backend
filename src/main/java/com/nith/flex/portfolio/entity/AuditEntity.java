@@ -12,18 +12,20 @@ import com.fasterxml.jackson.annotation.JsonIgnore;
 
 import jakarta.persistence.EntityListeners;
 import jakarta.persistence.MappedSuperclass;
-import lombok.Data;
+import lombok.Getter;
+import lombok.Setter;
 
 @EntityListeners(AuditingEntityListener.class)
 @MappedSuperclass
-@Data
+@Getter
+@Setter
 public abstract class AuditEntity {
 	@CreatedDate
 	@JsonIgnore
-	private LocalDateTime createAt;
+	private LocalDateTime createdAt;
 	@LastModifiedDate
 	@JsonIgnore
-	private LocalDateTime updateAt;
+	private LocalDateTime updatedAt;
 	@CreatedBy
 	@JsonIgnore
 	private String userCreate;

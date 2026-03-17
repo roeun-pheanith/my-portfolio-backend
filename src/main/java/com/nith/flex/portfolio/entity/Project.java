@@ -1,20 +1,27 @@
 package com.nith.flex.portfolio.entity;
 
-import java.time.LocalDate;
 import java.util.HashSet;
 import java.util.Set;
 
 import jakarta.persistence.CascadeType;
+import jakarta.persistence.Column;
 import jakarta.persistence.Entity;
+import jakarta.persistence.FetchType;
 import jakarta.persistence.GeneratedValue;
 import jakarta.persistence.GenerationType;
 import jakarta.persistence.Id;
-import jakarta.persistence.ManyToOne;
+import jakarta.persistence.JoinColumn;
+import jakarta.persistence.JoinTable;
+import jakarta.persistence.ManyToMany;
 import jakarta.persistence.OneToMany;
-import lombok.Data;
+import jakarta.persistence.Table;
+import lombok.Getter;
+import lombok.Setter;
 
 @Entity
-@Data
+@Getter
+@Setter
+@Table(name = "projects")
 public class Project extends AuditEntity {
 
 	@Id
@@ -22,26 +29,18 @@ public class Project extends AuditEntity {
 	private Long id;
 
 	private String title;
+	@Column(columnDefinition = "TEXT")
 	private String description;
-	private LocalDate startDate;
-	private LocalDate endDate;
 	private String projectUrl;
 	private String githubUrl;
-	private String technologies;
-	private Boolean isFeature = false;
-	@ManyToOne
-	private User user;
+	private Boolean isFeatured = false;
 
-	@OneToMany(mappedBy = "project", cascade = CascadeType.ALL, orphanRemoval = true)
+	@ManyToMany(fetch = FetchType.LAZY)
+	@JoinTable(name = "project_skills",joinColumns = @JoinColumn(name = "project_id"), inverseJoinColumns = @JoinColumn(name = "skill_id"))
+	private Set<Skill> skills = new HashSet<>();
+
+	@OneToMany( cascade = CascadeType.ALL, orphanRemoval = true, fetch = FetchType.LAZY)
+	@JoinColumn(name = "project_id")
 	private Set<ProjectImage> images = new HashSet<>();
 
-	public void addImage(ProjectImage image) {
-		images.add(image);
-		image.setProject(this);
-	}
-
-	public void removeImage(ProjectImage image) {
-		images.remove(image);
-		image.setProject(null);
-	}
 }

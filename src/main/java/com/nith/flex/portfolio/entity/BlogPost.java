@@ -15,14 +15,15 @@ import jakarta.persistence.JoinColumn;
 import jakarta.persistence.JoinTable;
 import jakarta.persistence.ManyToMany;
 import jakarta.persistence.ManyToOne;
-import jakarta.persistence.OneToMany;
 import jakarta.persistence.Table;
-import lombok.Data;
 import lombok.EqualsAndHashCode;
+import lombok.Getter;
+import lombok.Setter;
 import lombok.ToString;
 
 @Entity
-@Data
+@Getter
+@Setter
 @Table(name = "blog_posts")
 public class BlogPost extends AuditEntity {
 
@@ -42,46 +43,26 @@ public class BlogPost extends AuditEntity {
 	@Column(columnDefinition = "TEXT")
 	private String excerpt;
 
-	private String thumbnailUrl;
+	private String thumbnailName;
+	
+	@Column(unique = true)
+	private String storedThumbnailName;
+	
+	private String thumbnailType;
 
 	private LocalDateTime publishedAt;
+	
+	private Long viewCount = 0L;
 
 	@Column(nullable = false)
 	private Boolean isPublished = false;
 
 	@ManyToOne(fetch = FetchType.LAZY)
-	@JoinColumn(name = "user_id", nullable = false)
+	@JoinColumn(name = "user_id")
 	private User user;
 
 	@ManyToMany(cascade = { CascadeType.PERSIST, CascadeType.MERGE })
 	@JoinTable(name = "blog_post_tags", joinColumns = @JoinColumn(name = "blog_post_id"), inverseJoinColumns = @JoinColumn(name = "tag_id"))
-	@ToString.Exclude
-	@EqualsAndHashCode.Exclude
 	private Set<Tag> tags = new HashSet<>();
 
-	@OneToMany(mappedBy = "blogPost", cascade = CascadeType.ALL, orphanRemoval = true)
-	@ToString.Exclude
-	@EqualsAndHashCode.Exclude
-	private Set<Comment> comments = new HashSet<>();
-
-	public void addTag(Tag tag) {
-		this.tags.add(tag);
-		tag.getBlogPosts().add(this);
-	}
-
-	public void removeTag(Tag tag) {
-		this.tags.remove(tag);
-		tag.getBlogPosts().remove(this);
-	}
-
-	// Helper methods for the OneToMany relationship (comments)
-	public void addComment(Comment comment) {
-		this.comments.add(comment);
-		comment.setBlogPost(this);
-	}
-
-	public void removeComment(Comment comment) {
-		this.comments.remove(comment);
-		comment.setBlogPost(null);
-	}
 }

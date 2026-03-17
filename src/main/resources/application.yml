@@ -25,8 +25,12 @@ spring:
             enable: true
             required: true
 file:
-  upload-dir: ./uploads # Relative to your project root or absolute path
-  download-uri: /api/files # Base URL for serving files
+  upload-dir: ./uploads 
+  display-url: http://localhost:8080/api/files/view/ 
+  servlet:
+    multipart:
+      max-file-size: 5M
+      max-request-size: 5M
 logging:
   level: 
     root: info

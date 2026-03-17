@@ -27,7 +27,7 @@ public class UserServiceImpl implements UserService {
 				.orElseThrow(() -> new UsernameNotFoundException("This username was not found"));
 		AuthUser authUser = AuthUser.builder().id(user.getId()).username(user.getUsername()).password(user.getPassword())
 				.accountNonExpired(user.getAccountNonExpired()).accountNonLocked(user.getAccountNonLocked())
-				.credentailsNonExpired(user.getCredentialsNonExpried()).enabled(user.getEnable())
+				.credentailsNonExpired(user.getCredentialsNonExpired()).enabled(user.getEnabled())
 				.authorities(getAuthorities(user.getRoles())).build();
 
 		return Optional.ofNullable(authUser);

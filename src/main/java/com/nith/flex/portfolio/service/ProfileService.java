@@ -1,12 +1,18 @@
 package com.nith.flex.portfolio.service;
 
-import com.nith.flex.portfolio.dto.ProfilePatchRequest;
-import com.nith.flex.portfolio.dto.ProfileRequest;
-import com.nith.flex.portfolio.dto.ProfileResponse;
+import java.util.Set;
+
+import org.springframework.web.multipart.MultipartFile;
+
+import com.nith.flex.portfolio.dto.ProfileRequestDto;
+import com.nith.flex.portfolio.dto.ProfileResponseDto;
+import com.nith.flex.portfolio.dto.SocialMediaRequestDto;
+import com.nith.flex.portfolio.dto.SocialMediaResponseDto;
 
 public interface ProfileService {
-	ProfileResponse getMyProfile(Long userId);
-	ProfileResponse getProfileById(Long profileId);
-	ProfileResponse updateMyProfile(Long userId, ProfileRequest request);
-	ProfileResponse patchMyProfile(Long userId, ProfilePatchRequest request);
+	ProfileResponseDto getProfile();
+	ProfileResponseDto updateProfile(ProfileRequestDto requestDto, MultipartFile photoFile);
+	
+	Set<SocialMediaResponseDto> getSocialLinks();
+	Set<SocialMediaResponseDto> updateSocialLinks(Set<SocialMediaRequestDto> requestDtos, Set<MultipartFile> files);
 }

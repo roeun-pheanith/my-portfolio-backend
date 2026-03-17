@@ -1,27 +1,27 @@
 package com.nith.flex.portfolio.entity;
 
-import java.time.LocalDateTime;
 import java.util.Set;
 
-import org.springframework.data.annotation.CreatedDate;
-import org.springframework.data.annotation.LastModifiedDate;
-
-import jakarta.persistence.Column;
+import jakarta.persistence.CascadeType;
 import jakarta.persistence.Entity;
 import jakarta.persistence.FetchType;
 import jakarta.persistence.GeneratedValue;
 import jakarta.persistence.GenerationType;
 import jakarta.persistence.Id;
+import jakarta.persistence.JoinColumn;
+import jakarta.persistence.JoinTable;
 import jakarta.persistence.ManyToMany;
 import jakarta.persistence.Table;
-import lombok.Data;
+import lombok.Getter;
 import lombok.NoArgsConstructor;
+import lombok.Setter;
 
 @Entity
-@Data
+@Getter
+@Setter
 @NoArgsConstructor
 @Table(name ="users")
-public class User {
+public class User extends AuditEntity {
 
 	@Id
 	@GeneratedValue(strategy = GenerationType.IDENTITY)
@@ -29,30 +29,26 @@ public class User {
 	private String username;
 	private String email;
 	private String password;
+	private String phoneNumber;
 	private Boolean accountNonExpired;
 	private Boolean accountNonLocked;
-	private Boolean credentialsNonExpried;
-	private Boolean enable;
+	private Boolean credentialsNonExpired;
+	private Boolean enabled;
 
-	@ManyToMany(fetch = FetchType.EAGER)
+	@ManyToMany(fetch = FetchType.EAGER, cascade = {CascadeType.PERSIST, CascadeType.MERGE})
+	@JoinTable(name = "user_roles", 
+    joinColumns = @JoinColumn(name = "user_id"), 
+    inverseJoinColumns = @JoinColumn(name = "role_id"))
 	private Set<Role> roles;
 	
-	@CreatedDate
-    @Column(nullable = false, updatable = false)
-    private LocalDateTime createdAt = LocalDateTime.now();;
-
-    @LastModifiedDate
-    @Column(nullable = false)
-    private LocalDateTime updatedAt = LocalDateTime.now();;
-
 	public User(String username, String email, String password) {
 		this.username = username;
 		this.email = email;
 		this.password = password;
 		this.accountNonExpired = true;
 		this.accountNonLocked = true;
-		this.credentialsNonExpried = true;
-		this.enable = true;
+		this.credentialsNonExpired = true;
+		this.enabled = true;
 
 	}
 }

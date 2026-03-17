@@ -8,7 +8,7 @@ import org.springframework.data.jpa.repository.JpaRepository;
 import com.nith.flex.portfolio.entity.Experience;
 
 public interface ExperienceRepository extends JpaRepository<Experience, Long> {
-	List<Experience> findByUserIdOrderByStartDateDesc(Long userId);
+	List<Experience> findAllByOrderByStartDateDesc();
 
 	Optional<Experience> findByIdAndUserId(Long experienceId, Long userId);
 }
