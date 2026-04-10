@@ -18,6 +18,6 @@ public class ExperienceRequestDto {
 	private Boolean isCurrent;
 	private String type;
 	private Set<Long> skillIds;
-	private Integer order;
+	private Integer orderNumber;
 	private String role;
 }

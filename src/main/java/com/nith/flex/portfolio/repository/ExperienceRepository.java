@@ -10,5 +10,5 @@ import com.nith.flex.portfolio.entity.Experience;
 public interface ExperienceRepository extends JpaRepository<Experience, Long> {
 	List<Experience> findAllByOrderByStartDateDesc();
 
-	Optional<Experience> findByIdAndUserId(Long experienceId, Long userId);
+	
 }

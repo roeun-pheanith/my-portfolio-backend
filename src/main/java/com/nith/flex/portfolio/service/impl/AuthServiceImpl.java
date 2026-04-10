@@ -27,6 +27,7 @@ import com.nith.flex.portfolio.repository.RoleRepository;
 import com.nith.flex.portfolio.repository.UserRepository;
 import com.nith.flex.portfolio.service.AuthService;
 
+import jakarta.transaction.Transactional;
 import lombok.RequiredArgsConstructor;
 
 @Service
@@ -40,9 +41,9 @@ public class AuthServiceImpl implements AuthService {
 	private final ProfileRepository profileRepository;
 	private final JwtUtils jwtUtils;
 
+	@Transactional
 	@Override
 	public String createUser(SignupRequest signupRequest) {
-		System.out.println(">>> Signup request received for: " + signupRequest.getUsername());
 		if (userRepository.existsByUsername(signupRequest.getUsername())) {
 			throw new ApiException(HttpStatus.BAD_REQUEST, "Username already token!", "USER_TOKEN");
 		}
@@ -55,7 +56,7 @@ public class AuthServiceImpl implements AuthService {
 		Set<String> stringRoles = signupRequest.getRoles();
 		Set<Role> roles = new HashSet<>();
 
-		if (stringRoles == null || Objects.isNull(stringRoles)) {
+		if (Objects.isNull(stringRoles)) {
 			Role userRole = roleRepository.findByName(RoleEnum.USER.name())
 					.orElseThrow(() -> new ApiException(HttpStatus.NOT_FOUND, "Role was not found", "ROLE_NOT_FOUND"));
 			roles.add(userRole);

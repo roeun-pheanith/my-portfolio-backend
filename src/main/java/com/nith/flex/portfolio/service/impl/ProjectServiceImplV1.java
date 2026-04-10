@@ -63,7 +63,7 @@ public class ProjectServiceImplV1 implements ProjectServiceV1 {
 
 	@Override
 	public Set<ProjectResponseDto> getAllFeatured() {
-		return projectRepository.findByIsFeatureTrue().stream()
+		return projectRepository.findByIsFeaturedTrue().stream()
 				.map(project -> projectMapper.toProjectResponseDto(project)).collect(Collectors.toSet());
 	}
 
@@ -81,6 +81,7 @@ public class ProjectServiceImplV1 implements ProjectServiceV1 {
 		project.setGithubUrl(requestDto.getGithubUrl());
 		project.setIsFeatured(requestDto.getIsFeatured());
 		project.setProjectUrl(requestDto.getProjectUrl());
+		
 		project.setSkills(requestDto.getSkillIds().stream().map(skillId -> skillMapper.mapIdToSkill(skillId))
 				.collect(Collectors.toSet()));
 		if (newImageFiles != null && !newImageFiles.isEmpty()) {
@@ -92,7 +93,7 @@ public class ProjectServiceImplV1 implements ProjectServiceV1 {
 				pi.setStoredFileName(storedName);
 				pi.setFileName(file.getOriginalFilename());
 				pi.setFileType(file.getContentType());
-
+				
 				project.getImages().add(pi);
 			});
 		}

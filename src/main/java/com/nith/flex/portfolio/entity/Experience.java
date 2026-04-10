@@ -52,7 +52,7 @@ public class Experience extends AuditEntity {
     @Column(columnDefinition = "TEXT")
     private String description;
     
-    private Integer order;
+    private Integer orderNumber;
     
     private String role;
 

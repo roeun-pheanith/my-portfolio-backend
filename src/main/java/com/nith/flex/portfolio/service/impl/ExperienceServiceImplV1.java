@@ -61,7 +61,7 @@ public class ExperienceServiceImplV1 implements ExperienceServiceV1 {
 		exp.setIsCurrent(requestDto.getIsCurrent());
 		exp.setLocation(requestDto.getLocation());
 		exp.setTitle(requestDto.getTitle());
-		exp.setOrder(requestDto.getOrder());
+		exp.setOrderNumber(requestDto.getOrderNumber());
 		exp.setRole(requestDto.getRole());
 		if (Objects.nonNull(requestDto.getType())) {
 			exp.setType(ExperienceType.valueOf(requestDto.getType().toUpperCase()));

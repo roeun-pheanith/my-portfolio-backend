@@ -21,22 +21,22 @@ import lombok.RequiredArgsConstructor;
 @RequiredArgsConstructor
 public class FileController {
 	
-	private final FileStorageServiceV1 fileStorageServiceV1;
-	
-	@GetMapping("/{subFolder}/{fileName:.+}")
-	public ResponseEntity<Resource> getFile(@PathVariable String subFolder,@PathVariable String fileName ){
-		Resource resource = fileStorageServiceV1.getFileResource(fileName, subFolder);
-		
-		String contentType = "application/octet-stream";
-		try {
-			contentType = Files.probeContentType(resource.getFile().toPath());
-		}catch (IOException e) {
-			throw new RuntimeException("Something went wrong...");
-		}
-		
-		return ResponseEntity.ok()
-						.contentType(MediaType.parseMediaType(contentType))
-						.header(HttpHeaders.CONTENT_DISPOSITION, "inline; filename=\"" + resource.getFilename() + "\"")
-						.body(resource);
-	}
+//	private final FileStorageServiceV1 fileStorageServiceV1;
+//	
+//	@GetMapping("/{subFolder}/{fileName:.+}")
+//	public ResponseEntity<Resource> getFile(@PathVariable String subFolder,@PathVariable String fileName ){
+//		Resource resource = fileStorageServiceV1.getFileResource(fileName, subFolder);
+//		
+//		String contentType = "application/octet-stream";
+//		try {
+//			contentType = Files.probeContentType(resource.getFile().toPath());
+//		}catch (IOException e) {
+//			throw new RuntimeException("Something went wrong...");
+//		}
+//		
+//		return ResponseEntity.ok()
+//						.contentType(MediaType.parseMediaType(contentType))
+//						.header(HttpHeaders.CONTENT_DISPOSITION, "inline; filename=\"" + resource.getFilename() + "\"")
+//						.body(resource);
+//	}
 }
