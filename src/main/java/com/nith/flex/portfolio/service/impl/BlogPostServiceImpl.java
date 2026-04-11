@@ -133,6 +133,11 @@ public class BlogPostServiceImpl implements BlogPostService {
 		blogPostRepository.delete(post);
 
 	}
+	
+	@Override
+	public void incrementViewCount(String slug) {
+		blogPostRepository.incrementViewsBySlug(slug);
+	}
 
 	private BlogPost getById(Long id) {
 		return blogPostRepository.findById(id).orElseThrow(() -> new ApiException(HttpStatus.NOT_FOUND,

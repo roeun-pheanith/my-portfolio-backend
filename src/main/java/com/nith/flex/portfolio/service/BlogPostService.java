@@ -17,4 +17,5 @@ public interface BlogPostService {
 	BlogPostResponseDto update(Long id,BlogPostRequestDto reqDto,MultipartFile thumbnail );
 	void delete(Long id);
 	void togglePublishStatus(Long id);
+	void incrementViewCount(String slug);
 }
