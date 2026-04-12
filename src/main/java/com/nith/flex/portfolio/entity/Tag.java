@@ -6,6 +6,7 @@ import jakarta.persistence.GeneratedValue;
 import jakarta.persistence.GenerationType;
 import jakarta.persistence.Id;
 import jakarta.persistence.Table;
+import lombok.Data;
 import lombok.Getter;
 import lombok.Setter;
 
@@ -21,5 +22,13 @@ public class Tag extends AuditEntity {
 
 	@Column(nullable = false, unique = true, length = 50)
 	private String name;
+	
+	public Tag(String name) {
+		this.name = name;
+	}
+	
+	public Tag() {
+		
+	}
 
 }
