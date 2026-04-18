@@ -49,7 +49,7 @@ public class AuthTokenFilter extends OncePerRequestFilter {
 		String header = request.getHeader("Authorization");
 		if (StringUtils.hasText(header) && header.startsWith("Bearer ")) {
 			return header.substring(7);
-			
+
 		}
 		return null;
 	}

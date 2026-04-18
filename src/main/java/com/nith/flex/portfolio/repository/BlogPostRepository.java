@@ -19,5 +19,5 @@ public interface BlogPostRepository extends JpaRepository<BlogPost, Long> {
     @Modifying
     @Transactional
     @Query("UPDATE BlogPost b SET b.viewCount = b.viewCount+1 WHERE b.slug= :slug")
-    Long incrementViewsBySlug(@Param("slug") String slug); 
+    Integer incrementViewsBySlug(@Param("slug") String slug); 
 }

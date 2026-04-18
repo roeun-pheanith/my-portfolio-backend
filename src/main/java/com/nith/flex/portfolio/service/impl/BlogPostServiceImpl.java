@@ -136,7 +136,10 @@ public class BlogPostServiceImpl implements BlogPostService {
 	
 	@Override
 	public void incrementViewCount(String slug) {
-		blogPostRepository.incrementViewsBySlug(slug);
+		Integer updateCount = blogPostRepository.incrementViewsBySlug(slug);
+		if(updateCount == 0) {
+			throw new ApiException(HttpStatus.NOT_FOUND, "Blog with slug = %s was not found.".formatted(slug), "404");
+		}
 	}
 
 	private BlogPost getById(Long id) {
