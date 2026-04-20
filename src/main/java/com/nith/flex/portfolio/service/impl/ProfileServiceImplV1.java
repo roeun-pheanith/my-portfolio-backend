@@ -1,6 +1,7 @@
 package com.nith.flex.portfolio.service.impl;
 
 import java.util.HashMap;
+import java.util.List;
 import java.util.Map;
 import java.util.Set;
 import java.util.stream.Collectors;
@@ -47,10 +48,8 @@ public class ProfileServiceImplV1 implements ProfileService {
 		profile.setHeadline(req.getHeadline());
 		profile.setLocation(req.getLocation());
 
-		
-
 		if (photoFile != null && !photoFile.isEmpty()) {
-			
+
 			if (profile.getStoredProfileImageName() != null) {
 				fileStorageServiceV1.deleteFile(profile.getStoredProfileImageName(), "profiles");
 			}
@@ -71,29 +70,26 @@ public class ProfileServiceImplV1 implements ProfileService {
 
 	@Transactional
 	@Override
-	public Set<SocialMediaResponseDto> updateSocialLinks(Set<SocialMediaRequestDto> reqs, Set<MultipartFile> files) {
+	public Set<SocialMediaResponseDto> updateSocialLinks(List<SocialMediaRequestDto> reqs, List<MultipartFile> files) {
 
 		Profile profile = getProfileById(1L);
-		profile.getSocialMedia().forEach(sm ->{
-			if(sm.getStoredIconFileName() != null) {
+		profile.getSocialMedia().forEach(sm -> {
+			if (sm.getStoredIconFileName() != null) {
 				fileStorageServiceV1.deleteFile(sm.getStoredIconFileName(), "social_icons");
 			}
 		});
 		profile.getSocialMedia().clear();
-		Map<String, MultipartFile> fileMap = new HashMap<>();
-		if (files != null) {
-			files.forEach(file -> {
-				String plateformKey = file.getOriginalFilename().split("\\.")[0].toLowerCase();
-				fileMap.put(plateformKey, file);
-			});
-		}
 
 		reqs.forEach(req -> {
 			SocialMedia sm = new SocialMedia();
 			sm.setPlatformName(req.getPlatformName());
 			sm.setUrl(req.getUrl());
 
-			MultipartFile matchingFile = fileMap.get(req.getPlatformName().toLowerCase());
+			MultipartFile matchingFile = files.stream().filter(file -> {
+				String fileName = file.getOriginalFilename().toLowerCase();
+				String platformName = req.getPlatformName().toLowerCase();
+				return fileName.contains(platformName);
+			}).findFirst().orElse(null);
 			if (matchingFile != null && !matchingFile.isEmpty()) {
 				String storedName = fileStorageServiceV1.saveFile(matchingFile, "social_icons");
 				sm.setStoredIconFileName(storedName);
@@ -103,7 +99,7 @@ public class ProfileServiceImplV1 implements ProfileService {
 
 		});
 		Profile savedProfile = profileRepository.save(profile);
-		return savedProfile.getSocialMedia().stream().map(sm -> profileMapper.toSocialMediaResponseDto(sm))
+		return savedProfile.getSocialMedia().stream().map(profileMapper::toSocialMediaResponseDto)
 				.collect(Collectors.toSet());
 	}
 

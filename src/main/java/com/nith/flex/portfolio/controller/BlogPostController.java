@@ -63,6 +63,7 @@ public class BlogPostController {
 		return ResponseEntity.ok(blogPostService.getByTag(tag));
 	}
 
+	@PreAuthorize("hasRole('ADMIN')")
 	@DeleteMapping("/{id}")
 	public ResponseEntity<?> delete(@PathVariable Long id) {
 		blogPostService.delete(id);
