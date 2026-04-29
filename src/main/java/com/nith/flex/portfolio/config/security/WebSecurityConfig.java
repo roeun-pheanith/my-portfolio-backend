@@ -1,6 +1,5 @@
 package com.nith.flex.portfolio.config.security;
 
-import java.net.http.HttpRequest;
 import java.util.Arrays;
 
 import org.springframework.beans.factory.annotation.Autowired;
@@ -42,8 +41,7 @@ public class WebSecurityConfig {
 
 	@Bean
 	public DaoAuthenticationProvider authProvider() {
-		DaoAuthenticationProvider provider = new DaoAuthenticationProvider();
-		provider.setUserDetailsService(userDetailsService);
+		DaoAuthenticationProvider provider = new DaoAuthenticationProvider(userDetailsService);
 		provider.setPasswordEncoder(passwordEncoder());
 		return provider;
 	}
@@ -62,10 +60,12 @@ public class WebSecurityConfig {
 	public SecurityFilterChain filterChain(HttpSecurity http) throws Exception {
 		http.csrf(csrf -> csrf.disable())
 				.exceptionHandling(exception -> exception.authenticationEntryPoint(unauthorizedHandler))
+				
 				.sessionManagement(session -> session.sessionCreationPolicy(SessionCreationPolicy.STATELESS))
 				.authorizeHttpRequests(auth -> auth.requestMatchers("/api/auth/**").permitAll()
 						.requestMatchers(HttpMethod.GET, "api/posts","api/posts/slug/**", "api/posts/tag/**", "api/posts/{slug}/view").permitAll()
-						.requestMatchers(HttpMethod.GET, "api/profiles", "api/profiles/links").permitAll()
+						.requestMatchers(HttpMethod.GET, "api/profiles/**").permitAll()
+						.requestMatchers(HttpMethod.GET, "api/skills/**").permitAll()
 						.requestMatchers("/api/v1/auth/**", "/v2/api-docs", "/v3/api-docs", "/v3/api-docs/**",
 								"/swagger-resources", "/swagger-resources/**", "/configuration/ui",
 								"/configuration/security", "/swagger-ui/**", "swagger-ui/index.html", "/webjars/**",

@@ -39,9 +39,11 @@ public class BlogPostServiceImpl implements BlogPostService {
 		post.setSlug(generateSlug(reqDto.getTitle()));
 
 		if (thumbnail != null && !thumbnail.isEmpty()) {
-
+			
 			String storedName = fileStorageServiceV1.saveFile(thumbnail, "blog_post_images");
 			post.setStoredThumbnailName(storedName);
+			post.setThumbnailName(thumbnail.getOriginalFilename());
+			post.setThumbnailType(thumbnail.getContentType());
 		}
 
 		if (reqDto.getTagNames() != null) {
@@ -98,11 +100,15 @@ public class BlogPostServiceImpl implements BlogPostService {
 		}
 
 		if (thumbnail != null && !thumbnail.isEmpty()) {
+			System.out.println("thumbnail worked!");
 			if (blogPost.getThumbnailName() != null) {
 				fileStorageServiceV1.deleteFile(blogPost.getStoredThumbnailName(), "blog_post_images");
+				System.out.println("delete thumbnail worked!");
 			}
 			String storedName = fileStorageServiceV1.saveFile(thumbnail, "blog_post_images");
 			blogPost.setStoredThumbnailName(storedName);
+			blogPost.setThumbnailName(thumbnail.getOriginalFilename());
+			blogPost.setThumbnailType(thumbnail.getContentType());
 		}
 		if (reqDto.getTagNames() != null) {
 			blogPost.setTags(new HashSet<>(tagRepository.findByNameIn(reqDto.getTagNames())));

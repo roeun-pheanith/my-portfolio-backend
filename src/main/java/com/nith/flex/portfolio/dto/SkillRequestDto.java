@@ -7,5 +7,4 @@ public class SkillRequestDto {
 	
 	private String name;
 	private String category;
-	private String storedImageName;
 }

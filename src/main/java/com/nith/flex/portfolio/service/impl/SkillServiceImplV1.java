@@ -37,10 +37,12 @@ public class SkillServiceImplV1 implements SkillServiceV1{
 		String storedName = fileStorageService.saveFile(file, "skill_icons");
 		Skill skill = skillMapper.toSkill(requestDto);
 		skill.setStoredImageName(storedName);
+		skill.setIconImageName(file.getOriginalFilename());
+		skill.setIconImageType(file.getContentType());
 		skillRepository.save(skill);
 		return skillMapper.toSkillResponseDto(skill);
 	}
-
+	
 	@Override
 	public Set<SkillResponseDto> getAll() {
 		return skillRepository.findAll()
@@ -62,6 +64,8 @@ public class SkillServiceImplV1 implements SkillServiceV1{
 			}
 			String newStoredName = fileStorageService.saveFile(file, "skill_icons");
 			skill.setStoredImageName(newStoredName);
+			skill.setIconImageName(file.getOriginalFilename());
+			skill.setIconImageType(file.getContentType());
 		}
 		
 		return skillMapper.toSkillResponseDto(skillRepository.save(skill));
