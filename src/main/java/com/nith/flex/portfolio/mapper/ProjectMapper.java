@@ -16,6 +16,7 @@ public abstract class ProjectMapper extends BaseMapper{
 
 	@Mapping(target = "id", ignore = true)
 	@Mapping(target = "skills", source = "skillIds")
+	@Mapping(target = "images", ignore = true)
 	public abstract Project toProject(ProjectRequestDto dto);
 	
 	
@@ -25,7 +26,8 @@ public abstract class ProjectMapper extends BaseMapper{
 	
 	
 	@Mapping(target = "id", ignore = true)
-	@Mapping(target= "fileType", ignore = true)
+//	@Mapping(target= "fileType", ignore = true)
+//	@Mapping(target= "fileName", ignore = true)
 	public abstract ProjectImage toProjectImage(ProjectImageRequestDto dto);
 	
 	@Mapping(target = "imageUrl", expression = "java(img.getStoredFileName() != null ? baseFileUrl + \"projects/\" + img.getStoredFileName() : null)")

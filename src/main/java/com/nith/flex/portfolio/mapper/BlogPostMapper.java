@@ -15,7 +15,6 @@ public abstract class BlogPostMapper extends BaseMapper {
 	@Mapping(target = "slug", ignore = true)
 	@Mapping(target = "publishedAt", ignore = true)
 	@Mapping(target = "tags", ignore = true)
-	@Mapping(target = "user", ignore = true)
 	@Mapping(target = "viewCount", ignore = true)
 	@Mapping(target = "thumbnailName", ignore = true)
 	@Mapping(target = "thumbnailType", ignore = true)

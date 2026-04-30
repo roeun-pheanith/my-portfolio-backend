@@ -1,5 +1,7 @@
 package com.nith.flex.portfolio.service.impl;
 
+import java.util.HashSet;
+import java.util.List;
 import java.util.Set;
 import java.util.stream.Collectors;
 
@@ -12,11 +14,11 @@ import com.nith.flex.portfolio.dto.ProjectRequestDto;
 import com.nith.flex.portfolio.dto.ProjectResponseDto;
 import com.nith.flex.portfolio.entity.Project;
 import com.nith.flex.portfolio.entity.ProjectImage;
+import com.nith.flex.portfolio.entity.Skill;
 import com.nith.flex.portfolio.exception.ApiException;
 import com.nith.flex.portfolio.mapper.ProjectMapper;
-import com.nith.flex.portfolio.mapper.SkillMapper;
-import com.nith.flex.portfolio.repository.ProjectImageRepository;
 import com.nith.flex.portfolio.repository.ProjectRepository;
+import com.nith.flex.portfolio.repository.SkillRepository;
 import com.nith.flex.portfolio.service.FileStorageServiceV1;
 import com.nith.flex.portfolio.service.ProjectServiceV1;
 
@@ -34,31 +36,36 @@ public class ProjectServiceImplV1 implements ProjectServiceV1 {
 
 	private final FileStorageServiceV1 fileStorageService;
 
-	private final SkillMapper skillMapper;
+	private final SkillRepository skillRepository;
 
+	@Transactional
 	@Override
-	public ProjectResponseDto create(ProjectRequestDto requestDto, Set<MultipartFile> imageFiles) {
+	public ProjectResponseDto create(ProjectRequestDto requestDto, List<MultipartFile> imageFiles) {
 		Project project = projectMapper.toProject(requestDto);
-		if (requestDto.getSkillIds() != null) {
-			project.setSkills(requestDto.getSkillIds().stream().map(id -> skillMapper.mapIdToSkill(id))
-					.collect(Collectors.toSet()));
+		if (requestDto.getSkillIds() != null && !requestDto.getSkillIds().isEmpty()) {
+			Set<Skill> skills = new HashSet<Skill>(skillRepository.findAllById(requestDto.getSkillIds()));
+			project.setSkills(skills);
 		}
 
 		if (imageFiles != null && !imageFiles.isEmpty()) {
-			imageFiles.forEach(file -> {
-				String storedName = fileStorageService.saveFile(file, "projects");
+			for (int i = 0; i < imageFiles.size(); i++) {
+				String storedName = fileStorageService.saveFile(imageFiles.get(i), "projects");
 				ProjectImage projectImage = new ProjectImage();
 
 				projectImage.setStoredFileName(storedName);
-				projectImage.setFileName(file.getOriginalFilename());
-				projectImage.setFileType(file.getContentType());
+				projectImage.setFileName(imageFiles.get(i).getOriginalFilename());
+				projectImage.setFileType(imageFiles.get(i).getContentType());
 
+				if (requestDto.getImages() != null && i < requestDto.getImages().size()) {
+					ProjectImageRequestDto reqImage = requestDto.getImages().get(i);
+					projectImage.setCaption(reqImage.getCaption());
+					projectImage.setOrderIndex(reqImage.getOrderIndex());
+					projectImage.setIsFeaturedImage(reqImage.getIsFeaturedImage());
+				}
 				project.getImages().add(projectImage);
-			});
+			}
 		}
-		Project savedProject = projectRepository.save(project);
-
-		return projectMapper.toProjectResponseDto(savedProject);
+		return projectMapper.toProjectResponseDto(projectRepository.save(project));
 	}
 
 	@Override
@@ -74,30 +81,37 @@ public class ProjectServiceImplV1 implements ProjectServiceV1 {
 	}
 
 	@Override
-	public ProjectResponseDto update(Long id, ProjectRequestDto requestDto, Set<MultipartFile> newImageFiles) {
+	public ProjectResponseDto update(Long id, ProjectRequestDto requestDto, List<MultipartFile> newImageFiles) {
 		Project project = findById(id);
 		project.setTitle(requestDto.getTitle());
 		project.setDescription(requestDto.getDescription());
 		project.setGithubUrl(requestDto.getGithubUrl());
 		project.setIsFeatured(requestDto.getIsFeatured());
 		project.setProjectUrl(requestDto.getProjectUrl());
-		
-		project.setSkills(requestDto.getSkillIds().stream().map(skillId -> skillMapper.mapIdToSkill(skillId))
-				.collect(Collectors.toSet()));
+
+		if(requestDto.getSkillIds() != null && !requestDto.getSkillIds().isEmpty()) {
+			
+		}
 		if (newImageFiles != null && !newImageFiles.isEmpty()) {
 			project.getImages().forEach(image -> fileStorageService.deleteFile(image.getStoredFileName(), "projects"));
 			project.getImages().clear();
-			newImageFiles.forEach(file -> {
-				ProjectImage pi = new ProjectImage();
-				String storedName = fileStorageService.saveFile(file, "projects");
-				pi.setStoredFileName(storedName);
-				pi.setFileName(file.getOriginalFilename());
-				pi.setFileType(file.getContentType());
+			for(int i=0; i< newImageFiles.size(); i++) {
+				String storedFileName = fileStorageService.saveFile(newImageFiles.get(i), "projects");
+				ProjectImage image = new ProjectImage();
 				
-				project.getImages().add(pi);
-			});
+				image.setStoredFileName(storedFileName);
+				image.setFileName(newImageFiles.get(i).getOriginalFilename());
+				image.setFileType(newImageFiles.get(i).getContentType());
+				if(requestDto.getImages()!= null && !requestDto.getImages().isEmpty()) {
+					image.setCaption(requestDto.getImages().get(i).getCaption());
+					image.setOrderIndex(requestDto.getImages().get(i).getOrderIndex());
+					image.setIsFeaturedImage(requestDto.getImages().get(i).getIsFeaturedImage());
+				}
+				
+				project.getImages().add(image);
+			}
+			
 		}
-
 		return projectMapper.toProjectResponseDto(projectRepository.save(project));
 	}
 
