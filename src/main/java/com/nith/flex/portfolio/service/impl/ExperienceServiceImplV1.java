@@ -1,6 +1,7 @@
 package com.nith.flex.portfolio.service.impl;
 
 import java.util.LinkedHashSet;
+import java.util.List;
 import java.util.Objects;
 import java.util.Set;
 import java.util.stream.Collectors;
@@ -17,6 +18,7 @@ import com.nith.flex.portfolio.helper.ExperienceType;
 import com.nith.flex.portfolio.mapper.ExperienceMapper;
 import com.nith.flex.portfolio.mapper.SkillMapper;
 import com.nith.flex.portfolio.repository.ExperienceRepository;
+import com.nith.flex.portfolio.repository.SkillRepository;
 import com.nith.flex.portfolio.service.ExperienceServiceV1;
 
 import jakarta.transaction.Transactional;
@@ -31,14 +33,14 @@ public class ExperienceServiceImplV1 implements ExperienceServiceV1 {
 
 	private final ExperienceMapper experienceMapper;
 	private final SkillMapper skillMapper;
+	private final SkillRepository skillRepository;
 
 	@Override
 	public ExperienceResponseDto create(ExperienceRequestDto requestDto) {
 		Experience experience = experienceMapper.toExperience(requestDto);
-		if (requestDto.getSkillIds() != null) {
-			Set<Skill> skills = requestDto.getSkillIds().stream().map(id -> skillMapper.mapIdToSkill(id))
-					.collect(Collectors.toSet());
-			experience.setSkills(skills);
+		if(requestDto.getSkillIds()!=null && !requestDto.getSkillIds().isEmpty()) {
+			List<Skill> skills = skillRepository.findAllById(requestDto.getSkillIds());
+			experience.getSkills().addAll(skills);
 		}
 		experience = experienceRepository.save(experience);
 		return experienceMapper.toExperienceResponseDto(experience);

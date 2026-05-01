@@ -67,6 +67,7 @@ public class WebSecurityConfig {
 						.requestMatchers(HttpMethod.GET, "api/profiles/**").permitAll()
 						.requestMatchers(HttpMethod.GET, "api/skills/**").permitAll()
 						.requestMatchers(HttpMethod.GET, "api/projects/**").permitAll()
+						.requestMatchers(HttpMethod.GET, "api/experiences/**").permitAll()
 						.requestMatchers("/api/v1/auth/**", "/v2/api-docs", "/v3/api-docs", "/v3/api-docs/**",
 								"/swagger-resources", "/swagger-resources/**", "/configuration/ui",
 								"/configuration/security", "/swagger-ui/**", "swagger-ui/index.html", "/webjars/**",

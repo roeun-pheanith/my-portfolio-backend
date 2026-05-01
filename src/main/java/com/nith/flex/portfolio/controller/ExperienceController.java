@@ -20,29 +20,30 @@ import lombok.RequiredArgsConstructor;
 @RequestMapping("/api/experiences")
 @RequiredArgsConstructor
 public class ExperienceController {
-//	private final ExperienceServiceV1 experienceServiceV1;
-//	
-//	@PostMapping
-//	@PreAuthorize("hasRole('ADMIN')")
-//	public ResponseEntity<?> create(@RequestBody ExperienceRequestDto requestDto){
-//		return ResponseEntity.ok(experienceServiceV1.create(requestDto));
-//	}
-//	
-//	@GetMapping
-//	public ResponseEntity<?> getAll(){
-//		return ResponseEntity.ok(experienceServiceV1.getAll());
-//	}
-//	
-//	@PreAuthorize("hasRole('ADMIN')")
-//	@PutMapping("/{id}")
-//	public ResponseEntity<?> update(@PathVariable Long id,@RequestBody ExperienceRequestDto requestDto){
-//		return ResponseEntity.ok(experienceServiceV1.update(id, requestDto));
-//	}
-//	
-//	@PreAuthorize("hasRole('ADMIN')")
-//	@DeleteMapping
-//	public ResponseEntity<?> delete(@PathVariable Long id){
-//		return ResponseEntity.noContent().build();
-//	}
-//    
+	private final ExperienceServiceV1 experienceServiceV1;
+	
+	@PostMapping
+	@PreAuthorize("hasRole('ADMIN')")
+	public ResponseEntity<?> create(@RequestBody ExperienceRequestDto requestDto){
+		return ResponseEntity.ok(experienceServiceV1.create(requestDto));
+	}
+	
+	@GetMapping
+	public ResponseEntity<?> getAll(){
+		return ResponseEntity.ok(experienceServiceV1.getAll());
+	}
+	
+	@PreAuthorize("hasRole('ADMIN')")
+	@PutMapping("/{id}")
+	public ResponseEntity<?> update(@PathVariable Long id,@RequestBody ExperienceRequestDto requestDto){
+		return ResponseEntity.ok(experienceServiceV1.update(id, requestDto));
+	}
+	
+	@PreAuthorize("hasRole('ADMIN')")
+	@DeleteMapping("{id}")
+	public ResponseEntity<?> delete(@PathVariable Long id){
+		experienceServiceV1.delete(id);
+		return ResponseEntity.noContent().build();
+	}
+    
 }
